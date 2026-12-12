@@ -1,0 +1,40 @@
+{% extends "slots/base.html" %}
+{% block content_class %}content-feed{% endblock %}
+{% block content %}
+  <section class="feed-head">
+    <h1>Свободные окна</h1>
+    <form method="get" class="search" role="search">
+      {% if category_slug %}<input type="hidden" name="category" value="{{ category_slug }}">{% endif %}
+      {% if period %}<input type="hidden" name="when" value="{{ period }}">{% endif %}
+      {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+      <input type="search" name="q" value="{{ term }}" placeholder="Услуга, салон или адрес" aria-label="Поиск по услугам, салонам и адресам" maxlength="100">
+      <button type="submit" class="search-submit" aria-label="Найти"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span>Найти</span></button>
+    </form>
+    <nav class="filter-scroll" aria-label="Категории услуг">
+      <a class="chip" href="{% querystring category=None %}" {% if not category_slug %}aria-current="page"{% endif %}>Все услуги</a>
+      {% for category in categories %}
+        <a class="chip" href="{% querystring category=category.slug %}" {% if category_slug == category.slug %}aria-current="page"{% endif %}>{{ category.name }}</a>
+      {% endfor %}
+    </nav>
+  </section>
+  <section aria-label="Результаты поиска">
+    <div class="feed-toolbar">
+      <form class="feed-options" method="get">
+        {% if category_slug %}<input type="hidden" name="category" value="{{ category_slug }}">{% endif %}
+        {% if term %}<input type="hidden" name="q" value="{{ term }}">{% endif %}
+        <select name="when" aria-label="Период" data-auto-submit>
+          <option value="">Все даты</option>
+          <option value="soon" {% if period == 'soon' %}selected{% endif %}>До {{ urgent_hours }} часов</option>
+          <option value="today" {% if period == 'today' %}selected{% endif %}>Сегодня</option>
+        </select>
+        <select name="sort" aria-label="Сортировка" data-auto-submit>
+          {% for value, label in sort_options %}
+            <option value="{{ value }}" {% if sort == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <noscript><button type="submit">Показать</button></noscript>
+      </form>
+    </div>
+    <div class="listing-grid" data-live-feed>{% include "slots/cards.html" %}</div>
+  </section>
+{% endblock %}

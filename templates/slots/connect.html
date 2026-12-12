@@ -1,0 +1,28 @@
+{% extends "slots/base.html" %}
+{% block title %}Вход · Горящие окна{% endblock %}
+{% block content %}
+  <h1>Вход в «Горящие окна»</h1>
+  {% if attempt %}
+    {% if confirmation_link %}
+      <a class="button secondary full" href="{{ confirmation_link }}" target="_blank" rel="noopener noreferrer">Получить код в Telegram</a>
+    {% endif %}
+    <form class="form" method="post" action="{% url 'finish_browser_login' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next_path }}">
+      <label for="telegram-code">Код из Telegram</label>
+      <input id="telegram-code" name="code" maxlength="8" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" required>
+      <button class="button full" type="submit">Войти на сайт</button>
+    </form>
+  {% endif %}
+  {% if browser_login_enabled %}
+    <form method="post" action="{% url 'start_browser_login' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next_path }}">
+      <button class="button {% if attempt %}secondary {% endif %}full" type="submit">{% if attempt %}Начать заново{% else %}Войти через Telegram{% endif %}</button>
+    </form>
+  {% elif bot_link %}
+    <a class="button full" href="{{ bot_link }}">Открыть в Telegram</a>
+  {% else %}
+    <p class="muted">Вход через Telegram сейчас недоступен.</p>
+  {% endif %}
+{% endblock %}

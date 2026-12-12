@@ -1,0 +1,67 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>{% block title %}Горящие окна{% endblock %}</title>
+  <link rel="icon" href="{% static 'slots/logo.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'slots/app.css' %}">
+  {% if telegram_connected %}<script src="https://telegram.org/js/telegram-web-app.js" defer></script>{% endif %}
+  <script src="{% static 'slots/app.js' %}" defer></script>
+</head>
+<body data-auth-url="{% url 'telegram_login' %}" data-telegram-id="{{ user.telegram.telegram_id|default:'' }}"
+      data-page="{{ request.resolver_match.url_name }}" {% if next_path %}data-next="{{ next_path }}"{% endif %}>
+  <a class="skip" href="#content">Перейти к содержанию</a>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10.1c0 5-7 10.4-7 10.4S5 15.1 5 10.1a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.25"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4.5 5.5h15v5h-15zM4.5 14h15v5h-15z"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 3.5v5M16 3.5v5M4 11h16m-11 5h6"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M5 17h14c-1.6-2-2-4.3-2-7a5 5 0 0 0-10 0c0 2.7-.4 5-2 7Zm5 3h4"/></symbol>
+    <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 11v9h16v-9M4 5h16l1.5 6h-19L4 5Zm5 15v-5h6v5"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M20 12H5m7-7-7 7 7 7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4m3 5v8H5v-8"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 8v5m0 3v.2M12 3.5l9 16.5H3l9-16.5Z"/></symbol>
+  </svg>
+
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="{% url 'feed' %}">
+        <img class="brand-mark" src="{% static 'slots/logo.svg' %}" alt="" width="36" height="36">
+        <span>Горящие окна</span>
+      </a>
+      {% with page=request.resolver_match.url_name %}
+      <nav class="tabs" aria-label="Разделы">
+        <div class="tabs-inner">
+          <a href="{% url 'feed' %}" {% if page == 'feed' or page == 'slot' or page == 'reserve' %}aria-current="page"{% endif %}>
+            <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg><span>Окна</span>
+          </a>
+          <a href="{% url 'my_bookings' %}" {% if page == 'my_bookings' %}aria-current="page"{% endif %}>
+            <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span>Мои записи</span>
+          </a>
+          <a href="{% url 'preferences' %}" {% if page == 'preferences' %}aria-current="page"{% endif %}>
+            <svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg><span>Уведомления</span>
+          </a>
+          <a href="{% url 'business' %}" {% if page == 'business' or page == 'publish' or page == 'edit_business' or page == 'add_service' or page == 'edit_service' %}aria-current="page"{% endif %}>
+            <svg class="icon" aria-hidden="true"><use href="#i-store"/></svg><span>Бизнес</span>
+          </a>
+        </div>
+      </nav>
+      {% endwith %}
+      <span class="city"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>{{ city }}</span>
+    </header>
+    <main id="content" class="content {% block content_class %}{% endblock %}">
+      {% for message in messages %}<p role="status" class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}
+      <p class="notice error" data-auth-error hidden></p>
+      {% block content %}{% endblock %}
+    </main>
+    {% if browser_demo %}<p class="demo-controls">Браузерное демо · данные этой сессии</p>{% endif %}
+  </div>
+</body>
+</html>

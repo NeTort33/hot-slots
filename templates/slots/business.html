@@ -1,0 +1,70 @@
+{% extends "slots/base.html" %}
+{% load slot_ui %}
+{% block title %}Кабинет бизнеса · Горящие окна{% endblock %}
+{% block content %}
+  <h1>Кабинет бизнеса</h1>
+  {% if business %}
+    <section class="business-summary">
+      <div class="section-top">
+        <h2>{{ business.name }}</h2>
+        <a class="text-link" href="{% url 'edit_business' %}">Профиль</a>
+      </div>
+      <p class="muted">{{ business.address }}</p>
+      <span class="status {{ business.status }}">{{ business.get_status_display }}</span>
+      {% if business.status == 'approved' and business.services.exists %}
+        <a class="button full" href="{% url 'publish' %}"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Освободилось окно</a>
+      {% elif business.status == 'approved' %}
+        <p>Добавьте услугу, чтобы опубликовать первое окно.</p>
+      {% else %}
+        <p>После одобрения вы сможете публиковать окна.</p>
+      {% endif %}
+    </section>
+    {% if not browser_demo and not user.telegram.notifications_enabled %}
+      <a class="row linked settings-link" href="{% url 'preferences' %}">
+        <div><strong>Получать новые брони в Telegram</strong><span>Включить сообщения бота</span></div>
+        <svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg>
+      </a>
+    {% endif %}
+    <div class="section-top"><h2>Брони</h2></div>
+    <div class="rows">
+      {% for booking in bookings %}
+        <div class="row">
+          <div><strong>{{ booking.slot.title }}</strong><span>{{ booking.slot.starts_at|day_label }} в {{ booking.slot.starts_at|date:"H:i" }} · {{ booking.customer.get_full_name|default:"Клиент" }}</span></div>
+          {% if booking.cancelled_at %}
+            <span class="status rejected">Отменена</span>
+          {% else %}
+            <strong>{{ booking.slot.price|money }}</strong>
+          {% endif %}
+        </div>
+      {% empty %}<p class="muted">Новые записи появятся здесь.</p>{% endfor %}
+    </div>
+    <div class="section-top"><h2>Услуги</h2><a class="text-link" href="{% url 'add_service' %}">Добавить</a></div>
+    <div class="rows">
+      {% for service in business.services.all %}
+        <a class="row linked" href="{% url 'edit_service' service.pk %}">
+          <div><strong>{{ service.title }}</strong><span>{{ service.category.name }} · {{ service.duration }} мин{% if not service.active %} · скрыта{% endif %}</span></div>
+          <strong>{{ service.price }} ₽</strong>
+        </a>
+      {% empty %}<p class="muted">Добавьте первую услугу с ценой и длительностью.</p>{% endfor %}
+    </div>
+    <div class="section-top"><h2>Опубликованные окна</h2></div>
+    <div class="rows">
+      {% for window in windows %}
+        <a class="row linked" href="{% url 'slot' window.pk %}">
+          <div><strong>{{ window.title }}</strong><span>{{ window.starts_at|day_label }} в {{ window.starts_at|date:"H:i" }}</span></div>
+          {% with state=window.availability %}<span class="status {{ state }}">{% if state == 'expired' %}Прошло{% elif state == 'unavailable' %}Недоступно{% else %}{{ window.get_status_display }}{% endif %}</span>{% endwith %}
+        </a>
+        {% if browser_demo and window.availability == 'open' %}
+          <form method="post" action="{% url 'demo_business_booking' window.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="button secondary button-sm">Создать тестовую бронь</button>
+          </form>
+        {% endif %}
+      {% empty %}<p class="muted">Вы ещё не публиковали окна.</p>{% endfor %}
+    </div>
+  {% else %}
+    <p class="muted">{% if browser_demo %}Создайте тестовый профиль, добавьте услугу и опубликуйте окно в этой сессии.{% else %}Добавьте салон или кабинет, чтобы публиковать освободившиеся записи.{% endif %}</p>
+    <a class="button full" href="{% url 'edit_business' %}">Добавить бизнес</a>
+  {% endif %}
+  <a class="button secondary full" href="{% url 'feed' %}">Перейти в режим клиента</a>
+{% endblock %}

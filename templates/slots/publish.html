@@ -1,0 +1,22 @@
+{% extends "slots/base.html" %}
+{% block title %}Опубликовать окно · Горящие окна{% endblock %}
+{% block content %}
+  <a class="back" href="{% url 'business' %}"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>Кабинет бизнеса</a>
+  <h1>Опубликовать окно</h1>
+  {% if prices %}
+  <form class="form" method="post" data-price-form data-fee="{{ fee_percent }}" data-prevent-repeat>
+    {% csrf_token %}{{ form.as_div }}
+    {{ prices|json_script:"service-prices" }}
+    <dl class="calculation" aria-live="polite">
+      <div><dt>К оплате на месте</dt><dd data-client-price>—</dd></div>
+      <div><dt>Условная комиссия {{ fee_percent }}%</dt><dd data-fee-price>—</dd></div>
+      <div><dt>После комиссии</dt><dd data-net-price>—</dd></div>
+    </dl>
+    <p class="muted">Лимит скидки по профилю — {{ max_discount }}%.</p>
+    <button class="button full" type="submit">Опубликовать</button>
+  </form>
+  {% else %}
+    <p class="muted">Добавьте услугу в каталог или снова включите существующую.</p>
+    <a class="button full" href="{% url 'add_service' %}">Добавить услугу</a>
+  {% endif %}
+{% endblock %}

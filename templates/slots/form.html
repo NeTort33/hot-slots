@@ -1,0 +1,10 @@
+{% extends "slots/base.html" %}
+{% block title %}{{ title }} · Горящие окна{% endblock %}
+{% block content %}
+  <a class="back" href="{% url 'business' %}"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>Кабинет бизнеса</a>
+  <h1>{{ title }}</h1>
+  <form class="form" method="post" data-prevent-repeat>
+    {% csrf_token %}{{ form.as_div }}
+    <button class="button full" type="submit">{{ submit }}</button>
+  </form>
+{% endblock %}

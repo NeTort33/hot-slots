@@ -1,0 +1,41 @@
+{% extends "slots/base.html" %}
+{% load slot_ui %}
+{% block title %}Уведомления · Горящие окна{% endblock %}
+{% block content %}
+  <h1>Уведомления</h1>
+  {% if browser_demo %}
+    <p class="muted">Здесь появятся свободные окна по выбранным категориям на ближайшие {{ urgent_hours }} часа.</p>
+  {% else %}
+    <p class="muted">Бот сообщит о новых окнах в выбранных категориях, если до начала осталось не больше {{ urgent_hours }} часов.</p>
+  {% endif %}
+  <form method="post" data-notification-form>
+    {% csrf_token %}
+    {% if not browser_demo %}<label class="row check-row notifications-choice">
+      <div><strong>Сообщения в Telegram</strong><span>Новые окна и подтверждения брони</span></div>
+      <input type="checkbox" name="enable" {% if notifications_enabled %}checked{% endif %} data-write-access>
+    </label>{% endif %}
+    <fieldset class="rows">
+      <legend>Срочные категории</legend>
+      {% for category in categories %}
+        <label class="row check-row">
+          <span>{{ category.name }}</span>
+          <input type="checkbox" name="categories" value="{{ category.pk }}" {% if category.pk in selected %}checked{% endif %}>
+        </label>
+      {% endfor %}
+    </fieldset>
+    <p class="notice" role="status" data-permission-note hidden></p>
+    <button class="button full" type="submit">Сохранить</button>
+  </form>
+  {% if browser_demo %}
+    <div class="section-top"><h2>Подходящие окна</h2></div>
+    <div class="rows">
+      {% for slot in matching %}
+        <a class="row linked" href="{% url 'slot' slot.pk %}">
+          <div><strong>{{ slot.title }}</strong><span>{{ slot.business_name }} · {{ slot.starts_at|day_label|lower }} в {{ slot.starts_at|date:"H:i" }}</span></div>
+        </a>
+      {% empty %}
+        <p class="muted">{% if selected %}Сейчас подходящих срочных окон нет.{% else %}Выберите хотя бы одну категорию, чтобы видеть подходящие окна.{% endif %}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endblock %}

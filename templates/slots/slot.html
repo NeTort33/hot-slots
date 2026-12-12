@@ -1,0 +1,59 @@
+{% extends "slots/base.html" %}
+{% load static slot_ui %}
+{% block title %}{{ slot.title }} · Горящие окна{% endblock %}
+{% block content %}
+  <a class="back" href="{% url 'feed' %}"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>Все окна</a>
+  {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+  {% if mine %}
+    <div class="confirmed">
+      <span class="confirmed-icon"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+      <h1>Вы записаны</h1>
+      <p>{% if browser_demo or slot.service.business.is_demo %}Тестовая запись сохранена.{% else %}Покажите эту запись на месте.{% endif %}</p>
+    </div>
+  {% else %}
+    <h1>{{ slot.title }}</h1>
+    <p class="muted">{{ slot.category.name }}</p>
+  {% endif %}
+
+  {% if browser_demo or slot.service.business.is_demo %}<p class="notice demo-notice">Демо-окно. Время и цена приведены для примера, бронь остаётся внутри приложения.</p>{% endif %}
+  <img class="detail-photo" src="{% static slot.category.slug|service_photo %}" decoding="async" alt="" width="700" height="360">
+  <section class="detail">
+    {% if mine %}<h2>{{ slot.title }}</h2>{% endif %}
+    <div class="fact"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><div>
+      <strong>{{ slot.starts_at|day_label }} в {{ slot.starts_at|date:"H:i" }}</strong>
+      <span>{{ slot.starts_at|date:"j E" }} · {{ slot.duration }} мин</span>
+    </div></div>
+    <div class="fact"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><div>
+      <strong>{{ slot.business_name }}</strong><span>{{ slot.address }}</span>
+      {% if slot.service.business.maps_rating %}
+        <span>Рейтинг на Яндекс Картах {{ slot.service.business.maps_rating }} / 5{% if slot.service.business.maps_review_count != None %} · {{ slot.service.business.maps_review_count }} отзывов{% endif %}</span>
+      {% endif %}
+      <a class="text-link map-link" href="{{ slot.map_link }}" target="_blank" rel="noopener noreferrer" data-map-link>Открыть в Яндекс Картах</a>
+    </div></div>
+    <div class="detail-price">
+      <div class="price-line"><strong>{{ slot.price|money }}</strong>{% if slot.discount %}<s>{{ slot.original_price|money }}</s>{% endif %}</div>
+      <span>Оплата на месте</span>
+    </div>
+  </section>
+  {% if mine %}
+    <a class="button full" href="{% url 'my_bookings' %}">Мои записи</a>
+  {% elif is_owner %}
+    <a class="button full" href="{% url 'business' %}">В кабинет бизнеса</a>
+  {% elif availability == 'open' and user.is_authenticated %}
+    <form method="post" action="{% url 'reserve' slot.pk %}" data-prevent-repeat>
+      {% csrf_token %}
+      <button class="button full" type="submit">Подтвердить бронь</button>
+    </form>
+  {% elif availability == 'open' %}
+    <a class="button full" href="{% url 'connect' %}?next={{ request.path|urlencode }}">Войти и забронировать</a>
+  {% else %}
+    <p class="notice">{% if availability == 'expired' %}Время этой записи уже прошло.{% elif availability == 'booked' %}Это окно уже забронировали.{% else %}Окно сейчас недоступно.{% endif %}</p>
+    <a class="button secondary full" href="{% url 'feed' %}">Найти другое окно</a>
+  {% endif %}
+  {% if availability == 'open' and not browser_demo %}
+    <button class="button secondary full share" type="button" data-share="{{ share_link }}" data-share-title="{{ slot.title }}">
+      <svg class="icon" aria-hidden="true"><use href="#i-share"/></svg>Поделиться окном
+    </button>
+    <a class="share-fallback text-link" data-share-fallback href="{{ share_link }}" hidden>Открыть ссылку на окно</a>
+  {% endif %}
+{% endblock %}
